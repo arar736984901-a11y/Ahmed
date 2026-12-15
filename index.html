@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f4c81" />
+<title>نظام الحركة اليومية لمحطة سماء الغيث - رانو برو المحاسبي</title>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --primary-dark: #093256;
+    --accent: #1d70b8;
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --success: #15803d;
+    --danger: #b91c1c;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; font-family: "Tahoma", "Segoe UI", Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  .hidden { display: none !important; }
+  button {
+    cursor: pointer; border: none; border-radius: 6px; padding: 8px 13px;
+    font-size: 12.5px; font-weight: bold; transition: 0.15s;
+  }
+  button:hover { opacity: 0.92; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  input, select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--border);
+    border-radius: 5px; font-size: 13px; background: #fff; color: var(--text);
+  }
+  label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #334155; }
+
+  /* أيقونة التطبيق رانو برو المحاسبي */
+  .app-icon-badge {
+    width: 64px; height: 64px; border-radius: 14px; background: #ffffff;
+    border: 2px solid #cbd5e1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    user-select: none; flex-shrink: 0;
+  }
+  .app-icon-rayan {
+    font-family: Arial, sans-serif; font-weight: 900; font-size: 15px;
+    color: #1d4ed8; letter-spacing: 0.5px; line-height: 1.1;
+  }
+  .app-icon-sub {
+    font-size: 8.5px; font-weight: bold; color: #0f4c81; margin-top: 2px;
+  }
+
+  /* شاشة الدخول */
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--primary-dark), var(--accent)); padding: 16px;
+  }
+  .login-box {
+    background: #fff; width: 100%; max-width: 410px; border-radius: 12px;
+    padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); text-align: center;
+  }
+  .login-box .form-group { text-align: right; margin-bottom: 13px; }
+  .login-icons-row {
+    display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px;
+  }
+
+  /* الهيكل الرئيسي */
+  .topbar {
+    background: #fff; border-bottom: 3px solid var(--primary); padding: 10px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand-left { display: flex; align-items: center; gap: 10px; }
+  .org-header {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    gap: 10px; width: 100%; text-align: center; border-bottom: 2px solid #000;
+    padding-bottom: 8px; margin-bottom: 8px;
+  }
+  .org-ar { text-align: right; font-size: 13px; line-height: 1.5; font-weight: bold; }
+  .org-en { text-align: left; font-size: 12px; line-height: 1.4; font-weight: bold; direction: ltr; }
+  .org-logo {
+    width: 74px; height: 74px; object-fit: contain; border-radius: 50%;
+    border: 1px solid #cbd5e1; margin: auto; background: #fff;
+  }
+
+  .nav {
+    display: flex; flex-wrap: wrap; gap: 6px; background: var(--primary-dark); padding: 8px 12px;
+  }
+  .nav button { background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; padding: 7px 11px; }
+  .nav button.active { background: #fff; color: var(--primary-dark); }
+
+  .container { max-width: 1200px; margin: 14px auto; padding: 0 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
+  .badge-draft { background: #fef3c7; color: #92400e; }
+  .badge-posted { background: #dcfce7; color: #166534; }
+
+  /* نموذج السند والكشف */
+  .voucher-sheet {
+    border: 2px solid #000; background: #fff; padding: 14px; color: #000; border-radius: 4px;
+  }
+  .voucher-title-box {
+    border: 1.5px solid #000; padding: 4px 24px; font-weight: bold; font-size: 16px;
+    display: inline-block; margin: 4px auto 8px; background: #f8fafc;
+  }
+  .voucher-meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    border: 1px solid #000; padding: 8px; gap: 8px; margin-bottom: 8px; font-size: 13px;
+  }
+  table.acc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  table.acc-table th, table.acc-table td {
+    border: 1px solid #000; padding: 6px; text-align: center; vertical-align: middle;
+  }
+  table.acc-table th { background: #e2e8f0; font-weight: bold; }
+  .tafeet-box {
+    background: #f8fafc; border: 1px solid #000; padding: 7px 10px;
+    font-size: 12px; font-weight: bold; margin-top: 6px;
+  }
+  .sig-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin-top: 12px; font-size: 12px; text-align: center;
+  }
+  .sig-cell { border: 1px dashed #64748b; padding: 8px; border-radius: 4px; min-height: 62px; }
+  .qr-box {
+    width: 74px; height: 74px; border: 1px solid #000; display: flex; align-items: center;
+    justify-content: center; font-size: 10px; font-weight: bold; background: #fff; text-align: center;
+    margin: auto;
+  }
+  .table-responsive { overflow-x: auto; }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .card { border: none; padding: 0; margin: 0; box-shadow: none; }
+    .voucher-sheet { border: 1.5px solid #000; }
+  }
+</style>
+</head>
+<body>
+
+<!-- شاشة تسجيل الدخول -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-icons-row">
+      <div class="app-icon-badge" title="رانو برو المحاسبي">
+        <span class="app-icon-rayan">RAYAN</span>
+        <span class="app-icon-sub">رانو برو المحاسبي</span>
+      </div>
+      <img id="loginLogo" class="org-logo" alt="شعار المحطة" />
+    </div>
+    <h2 style="margin:8px 0 2px; color:var(--primary-dark);">محطة سماء الغيث للمياه الصحيه</h2>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">نظام الحركة اليومية لمحطة سماء الغيث</div>
+    <div class="form-group">
+      <label>اسم المستخدم</label>
+      <input type="text" id="loginUser" value="admin" />
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" value="1234" />
+    </div>
+    <button class="btn-primary" style="width:100%; padding:10px;" onclick="handleLogin()">تسجيل الدخول</button>
+    <div id="offlineStatusText" style="font-size:11px; color:var(--muted); margin-top:12px;">
+      يعمل بدون إنترنت • الافتراضي: admin / 1234
+    </div>
+  </div>
+</div>
+
+<!-- التطبيق الرئيسي -->
+<div id="appScreen" class="hidden">
+  <div class="topbar no-print">
+    <div class="brand-left">
+      <div class="app-icon-badge" style="width:46px; height:46px; border-radius:10px;">
+        <span class="app-icon-rayan" style="font-size:11px;">RAYAN</span>
+        <span class="app-icon-sub" style="font-size:6.5px;">رانو برو</span>
+      </div>
+      <div>
+        <strong style="color:var(--primary-dark);">نظام الحركة اليومية لمحطة سماء الغيث</strong>
+        <span id="currentUserBadge" class="badge badge-posted" style="margin-right:6px;"></span>
+      </div>
+    </div>
+    <div class="toolbar" style="margin:0;">
+      <button id="installBtn" class="btn-success" onclick="installPWA()">تثبيت</button>
+      <button class="btn-outline" onclick="exportBackup()">نسخة احتياطية</button>
+      <button class="btn-outline" onclick="document.getElementById('restoreFile').click()">استعادة</button>
+      <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+      <button class="btn-danger" onclick="logout()">خروج</button>
+    </div>
+  </div>
+
+  <div class="nav no-print" id="mainNav">
+    <button class="active" data-tab="receipt" onclick="switchTab('receipt')">سند قبض</button>
+    <button data-tab="payment" onclick="switchTab('payment')">سند صرف</button>
+    <button data-tab="statement" onclick="switchTab('statement')">كشف حساب</button>
+    <button data-tab="boxes" onclick="switchTab('boxes')">الصناديق والمبيعات</button>
+    <button data-tab="accounts" onclick="switchTab('accounts')">الحسابات والأفراد</button>
+    <button data-tab="reports" onclick="switchTab('reports')">التقارير والإقفال</button>
+    <button data-tab="settings" onclick="switchTab('settings')">المنشأة والمستخدمين</button>
+  </div>
+
+  <div class="container">
+    <!-- ترويسة المنشأة -->
+    <div class="card" id="orgBannerCard">
+      <div class="org-header" id="orgBanner"></div>
+    </div>
+
+    <!-- 1. تبويب سند قبض / سند صرف -->
+    <div id="tab-voucher" class="card">
+      <div class="toolbar no-print">
+        <button class="btn-primary" onclick="newVoucher()">+ جديد</button>
+        <button class="btn-outline" onclick="navVoucher(-1)">السابق</button>
+        <button class="btn-outline" onclick="navVoucher(1)">التالي</button>
+        <button class="btn-success" onclick="saveVoucher(false)">حفظ</button>
+        <button class="btn-primary" onclick="saveVoucher(true)">حفظ وترحيل</button>
+        <button class="btn-warn" onclick="unpostVoucher()">إلغاء الترحيل</button>
+        <button class="btn-danger" onclick="deleteVoucher()">حذف</button>
+        <button class="btn-outline" onclick="printVoucher('أصل')">طباعة أصل</button>
+        <button class="btn-outline" onclick="printVoucher('طبق الأصل')">طباعة نسخة</button>
+        <button class="btn-success" onclick="sendVoucherWhatsAppWithPDF()">إرسال واتساب + PDF</button>
+        <button class="btn-outline" onclick="shareVoucherSMS()">رسالة نصية</button>
+        <span id="vStatusBadge" class="badge badge-draft">مسودة</span>
+        <span id="vCopyLabel" class="badge badge-posted">أصل</span>
+      </div>
+
+      <div class="grid-4 no-print" style="margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid var(--border);">
+        <div>
+          <label>الرقم الآلي للسند</label>
+          <input type="text" id="vAutoNo" readonly />
+        </div>
+        <div>
+          <label>رقم المرجع</label>
+          <input type="text" id="vRefNo" placeholder="رقم مرجع أو حوالة" oninput="renderVoucherPreview()" />
+        </div>
+        <div>
+          <label>التاريخ والوقت (قابل للتعديل)</label>
+          <input type="datetime-local" id="vDate" oninput="renderVoucherPreview()" />
+        </div>
+        <div>
+          <label>العملة</label>
+          <select id="vCurrency" onchange="renderVoucherPreview()">
+            <option value="ريال يمني">ريال يمني</option>
+            <option value="دولار أمريكي">دولار أمريكي</option>
+            <option value="ريال سعودي">ريال سعودي</option>
+          </select>
+        </div>
+        <div>
+          <label>الصندوق</label>
+          <select id="vBox" onchange="renderVoucherPreview()"></select>
+        </div>
+        <div>
+          <label>الحساب (يصرف له / يسدد منه)</label>
+          <select id="vAccount" onchange="renderVoucherPreview()"></select>
+        </div>
+        <div>
+          <label>المبلغ</label>
+          <input type="number" step="0.01" id="vAmount" oninput="renderVoucherPreview()" />
+        </div>
+        <div>
+          <label>طريقة العملية</label>
+          <select id="vMethod" onchange="renderVoucherPreview()">
+            <option value="نقدي">نقدي</option>
+            <option value="حوالة">حوالة (توقيع المدير العام)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2 no-print" style="margin-bottom:12px;">
+        <div>
+          <label>البيان</label>
+          <input type="text" id="vDesc" placeholder="اكتب البيان..." oninput="renderVoucherPreview()" />
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>اسم المستلم (في الصرف)</label>
+            <input type="text" id="vRecipient" oninput="renderVoucherPreview()" />
+          </div>
+          <div>
+            <label>أمين الصندوق</label>
+            <input type="text" id="vCashier" oninput="renderVoucherPreview()" />
+          </div>
+          <div>
+            <label>المحاسب / المدير العام</label>
+            <input type="text" id="vSigner" oninput="renderVoucherPreview()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="voucher-sheet" id="voucherPreview"></div>
+    </div>
+
+    <!-- 2. تبويب كشف الحساب -->
+    <div id="tab-statement" class="card hidden">
+      <div class="toolbar no-print">
+        <div style="min-width:220px;">
+          <label>اختر الحساب</label>
+          <select id="stmtAccount" onchange="renderStatement()"></select>
+        </div>
+        <div>
+          <label>من تاريخ</label>
+          <input type="date" id="stmtFrom" onchange="renderStatement()" />
+        </div>
+        <div>
+          <label>إلى تاريخ</label>
+          <input type="date" id="stmtTo" onchange="renderStatement()" />
+        </div>
+        <div>
+          <label>العملة</label>
+          <select id="stmtCurrency" onchange="renderStatement()">
+            <option value="ريال يمني">ريال يمني</option>
+            <option value="دولار أمريكي">دولار أمريكي</option>
+            <option value="ريال سعودي">ريال سعودي</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end; display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="window.print()">طباعة الكشف</button>
+          <button class="btn-success" onclick="sendStatementWhatsAppWithPDF()">واتساب + PDF</button>
+          <button class="btn-outline" onclick="shareStatementSMS()">رسالة نصية</button>
+        </div>
+      </div>
+      <div id="statementOutput" class="voucher-sheet table-responsive"></div>
+    </div>
+
+    <!-- 3. تبويب الصناديق والمبيعات اليومية -->
+    <div id="tab-boxes" class="card hidden">
+      <h3>إضافة صندوق / صراف وإدارة الرصيد الافتتاحي</h3>
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div>
+          <label>اسم الصندوق</label>
+          <input type="text" id="boxName" placeholder="مثال: صندوق مبيعات أسامة مرعي" />
+        </div>
+        <div>
+          <label>اسم الصراف / أمين الصندوق</label>
+          <input type="text" id="boxCashier" placeholder="اسم الصراف" />
+        </div>
+        <div>
+          <label>رصيد افتتاحي سابق</label>
+          <input type="number" step="0.01" id="boxOpening" value="0" />
+        </div>
+        <div>
+          <label>العملة</label>
+          <select id="boxCurrency">
+            <option value="ريال يمني">ريال يمني</option>
+            <option value="دولار أمريكي">دولار أمريكي</option>
+            <option value="ريال سعودي">ريال سعودي</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addBox()">إضافة الصندوق</button>
+
+      <hr style="margin:16px 0;" />
+      <h3>إجمالي الدخل اليومي النقدي من المبيعات</h3>
+      <div class="grid-4">
+        <div>
+          <label>الصندوق</label>
+          <select id="salesBox"></select>
+        </div>
+        <div>
+          <label>التاريخ</label>
+          <input type="date" id="salesDate" />
+        </div>
+        <div>
+          <label>إجمالي الدخل اليومي النقدي</label>
+          <input type="number" step="0.01" id="salesAmount" placeholder="0.00" />
+        </div>
+        <div>
+          <label>البيان</label>
+          <input type="text" id="salesNote" value="إجمالي الدخل اليومي النقدي من المبيعات" />
+        </div>
+      </div>
+      <button class="btn-success" style="margin-top:10px;" onclick="postDailySales()">ترحيل الدخل اليومي للصندوق</button>
+
+      <hr style="margin:16px 0;" />
+      <div class="toolbar">
+        <strong>حركة وأرصدة الصناديق</strong>
+        <button class="btn-outline" onclick="window.print()">طباعة حركة الصناديق</button>
+      </div>
+      <div id="boxesTableWrap" class="table-responsive"></div>
+    </div>
+
+    <!-- 4. تبويب الحسابات والأفراد -->
+    <div id="tab-accounts" class="card hidden">
+      <h3>إضافة حساب (عملاء، موردون، موظفون، مصروفات تشغيلية، أصحاب عمل وشركاء)</h3>
+      <div class="grid-4">
+        <div>
+          <label>نوع الحساب</label>
+          <select id="accType" onchange="toggleSalaryField()">
+            <option value="عميل">عميل</option>
+            <option value="مورد">مورد</option>
+            <option value="موظف">موظف</option>
+            <option value="مصروفات تشغيلية">مصروفات تشغيلية (نثريات / صدقات / إلخ)</option>
+            <option value="صاحب عمل">صاحب عمل</option>
+            <option value="شريك عمل">شريك عمل</option>
+          </select>
+        </div>
+        <div>
+          <label>رقم الحساب</label>
+          <input type="text" id="accCode" placeholder="مثال: 12510010" />
+        </div>
+        <div>
+          <label>الاسم / البند</label>
+          <input type="text" id="accName" placeholder="الاسم أو بند المصروف" />
+        </div>
+        <div>
+          <label>رقم الهاتف</label>
+          <input type="text" id="accPhone" placeholder="77xxxxxxx" />
+        </div>
+        <div>
+          <label>رصيد افتتاحي</label>
+          <input type="number" step="0.01" id="accOpening" value="0" />
+        </div>
+        <div>
+          <label>نوع الرصيد الافتتاحي</label>
+          <select id="accOpeningSide">
+            <option value="مدين">مدين</option>
+            <option value="دائن">دائن</option>
+          </select>
+        </div>
+        <div id="salaryFieldWrap" class="hidden">
+          <label>الراتب الشهري</label>
+          <input type="number" step="0.01" id="accSalary" value="0" />
+        </div>
+      </div>
+      <button class="btn-primary" style="margin-top:10px;" onclick="addAccount()">حفظ الحساب</button>
+
+      <hr style="margin:16px 0;" />
+      <div id="accountsTableWrap" class="table-responsive"></div>
+    </div>
+
+    <!-- 5. تبويب التقارير والإقفال -->
+    <div id="tab-reports" class="card hidden">
+      <h3>التقارير (يومي / شهري / سنوي)</h3>
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div>
+          <label>نوع التقرير</label>
+          <select id="repType" onchange="renderReport()">
+            <option value="daily">يومي</option>
+            <option value="monthly">شهري</option>
+            <option value="yearly">سنوي</option>
+          </select>
+        </div>
+        <div>
+          <label>التاريخ</label>
+          <input type="date" id="repDate" onchange="renderReport()" />
+        </div>
+        <div>
+          <label>العملة</label>
+          <select id="repCurrency" onchange="renderReport()">
+            <option value="ريال يمني">ريال يمني</option>
+            <option value="دولار أمريكي">دولار أمريكي</option>
+            <option value="ريال سعودي">ريال سعودي</option>
+          </select>
+        </div>
+        <div style="align-self:flex-end;">
+          <button class="btn-primary" onclick="window.print()">طباعة التقرير</button>
+        </div>
+      </div>
+      <div id="reportOutput" class="voucher-sheet table-responsive"></div>
+
+      <hr style="margin:18px 0;" />
+      <h3>الإقفال الشهري والسنوي</h3>
+      <div class="grid-2">
+        <div class="card" style="background:#f8fafc;">
+          <h4>إقفال شهري للموظفين وحركة الصندوق</h4>
+          <input type="month" id="closeMonthInput" style="margin-bottom:8px;" />
+          <button class="btn-warn" onclick="runMonthlyClose()">تنفيذ الإقفال الشهري</button>
+        </div>
+        <div class="card" style="background:#f8fafc;">
+          <h4>إقفال سنوي وترحيل الأرصدة الافتتاحية</h4>
+          <input type="number" id="closeYearInput" value="2026" style="margin-bottom:8px;" />
+          <button class="btn-danger" onclick="runYearlyClose()">تنفيذ الإقفال السنوي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. تبويب المنشأة والمستخدمين وتغيير كلمة المرور -->
+    <div id="tab-settings" class="card hidden">
+      <h3>بيانات المنشأة والشعار</h3>
+      <div class="grid-2">
+        <div>
+          <label>الاسم العربي</label>
+          <input type="text" id="cfgNameAr" />
+        </div>
+        <div>
+          <label>الاسم الإنجليزي</label>
+          <input type="text" id="cfgNameEn" />
+        </div>
+        <div>
+          <label>العنوان</label>
+          <input type="text" id="cfgAddr" />
+        </div>
+        <div>
+          <label>أرقام الهواتف</label>
+          <input type="text" id="cfgPhones" />
+        </div>
+        <div>
+          <label>شعار المنشأة</label>
+          <input type="file" id="cfgLogoFile" accept="image/*" onchange="handleLogoUpload(event)" />
+        </div>
+      </div>
+      <button class="btn-primary" style="margin-top:10px;" onclick="saveOrgSettings()">حفظ بيانات المنشأة</button>
+
+      <hr style="margin:18px 0;" />
+      <h3>تغيير اسم المستخدم وكلمة المرور للحساب الحالي</h3>
+      <div class="grid-3">
+        <div>
+          <label>اسم المستخدم الجديد</label>
+          <input type="text" id="editCurrUser" />
+        </div>
+        <div>
+          <label>كلمة المرور الجديدة</label>
+          <input type="text" id="editCurrPass" />
+        </div>
+        <div style="align-self:flex-end;">
+          <button class="btn-warn" onclick="updateCurrentUserCredentials()">تحديث بيانات الدخول</button>
+        </div>
+      </div>
+
+      <hr style="margin:18px 0;" />
+      <h3>إضافة مستخدمين</h3>
+      <div class="grid-3">
+        <div>
+          <label>اسم المستخدم</label>
+          <input type="text" id="newUserName" />
+        </div>
+        <div>
+          <label>كلمة المرور</label>
+          <input type="text" id="newUserPass" />
+        </div>
+        <div>
+          <label>الصلاحية</label>
+          <select id="newUserRole">
+            <option value="محاسب">محاسب</option>
+            <option value="أمين صندوق">أمين صندوق</option>
+            <option value="مدير">مدير</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-success" style="margin-top:10px;" onclick="addUser()">إضافة مستخدم</button>
+      <div id="usersTableWrap" class="table-responsive" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="65" fill="#e0f2fe" stroke="#0f4c81" stroke-width="5"/><path d="M70 28 C48 60, 42 78, 42 92 A28 28 0 0 0 98 92 C98 78, 92 60, 70 28 Z" fill="#0284c7"/><text x="70" y="124" font-size="11" font-weight="bold" text-anchor="middle" fill="#0f4c81">سماء الغيث</text></svg>`);
+const STORAGE_KEY = "samaa_alghaith_rayan_pro_v1";
+
+function initialData() {
+  return {
+    org: {
+      nameAr: "محطة سماء الغيث للمياه الصحيه",
+      nameEn: "AL ITH FOR WATER DESALINATION",
+      address: "تعز - مفرق ماوية - خط الجند - جوار محطة الدهبلي",
+      phones: "للاستفسار - هاتف رقم 771287855 - 770049260",
+      logo: DEFAULT_LOGO
+    },
+    users: [
+      { username: "admin", pass: "1234", role: "مدير" }
+    ],
+    boxes: [
+      { id: "box1", name: "صندوق مبيعات أسامة مرعي", cashier: "أسامة مرعي", opening: 0, currency: "ريال يمني" },
+      { id: "box2", name: "الصندوق الرئيسي", cashier: "ريان الشغدري", opening: 0, currency: "ريال يمني" }
+    ],
+    accounts: [
+      { id: "acc1", code: "12510003", name: "ريان الشغدري", type: "شريك عمل", phone: "", opening: 0, openingSide: "مدين", salary: 0 },
+      { id: "acc2", code: "12310439", name: "فارس العودي", type: "عميل", phone: "", opening: 1150999.96, openingSide: "مدين", salary: 0 },
+      { id: "acc3", code: "50010001", name: "نثريات وصدقات تشغيلية", type: "مصروفات تشغيلية", phone: "", opening: 0, openingSide: "مدين", salary: 0 }
+    ],
+    vouchers: [],
+    closures: [],
+    counters: { receipt: 195, payment: 1681 }
+  };
+}
+
+let db = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || initialData();
+  } catch {
+    return initialData();
+  }
+})();
+
+let sessionUser = null;
+let currentVoucherType = "receipt";
+let currentVoucherIndex = 0;
+let currentCopyMode = "أصل";
+let deferredPrompt = null;
+
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+// PWA وأيقونة رانو برو المحاسبي + العمل بدون إنترنت
+function createRayanIconDataURL(size) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <rect width="100%" height="100%" rx="${Math.round(size * 0.2)}" fill="#ffffff"/>
+    <rect x="${Math.round(size * 0.04)}" y="${Math.round(size * 0.04)}" width="${Math.round(size * 0.92)}" height="${Math.round(size * 0.92)}" rx="${Math.round(size * 0.17)}" fill="none" stroke="#1d4ed8" stroke-width="${Math.max(2, Math.round(size * 0.03))}"/>
+    <text x="50%" y="47%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="${Math.round(size * 0.23)}" fill="#1d4ed8">RAYAN</text>
+    <text x="50%" y="70%" dominant-baseline="middle" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-weight="bold" font-size="${Math.round(size * 0.11)}" fill="#0f4c81">رانو برو المحاسبي</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+(function setupPWAAndOffline() {
+  const icon192 = createRayanIconDataURL(192);
+  const icon512 = createRayanIconDataURL(512);
+
+  const linkIcon = document.createElement("link");
+  linkIcon.rel = "icon";
+  linkIcon.href = icon192;
+  document.head.appendChild(linkIcon);
+
+  const appleIcon = document.createElement("link");
+  appleIcon.rel = "apple-touch-icon";
+  appleIcon.href = icon192;
+  document.head.appendChild(appleIcon);
+
+  const manifest = {
+    name: "رانو برو المحاسبي - نظام الحركة اليومية لمحطة سماء الغيث",
+    short_name: "رانو برو المحاسبي",
+    start_url: "./",
+    scope: "./",
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#0f4c81",
+    icons: [
+      { src: icon192, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+      { src: icon512, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+  const manifestLink = document.createElement("link");
+  manifestLink.rel = "manifest";
+  manifestLink.href = URL.createObjectURL(manifestBlob);
+  document.head.appendChild(manifestLink);
+
+  if ("serviceWorker" in navigator) {
+    const swCode = `
+      const CACHE_NAME = "rayan-pro-offline-v1";
+      self.addEventListener("install", (event) => {
+        self.skipWaiting();
+        event.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"]).catch(() => {}))
+        );
+      });
+      self.addEventListener("activate", (event) => {
+        event.waitUntil(self.clients.claim());
+      });
+      self.addEventListener("fetch", (event) => {
+        if (event.request.method !== "GET") return;
+        event.respondWith(
+          caches.match(event.request).then((cached) => {
+            if (cached) return cached;
+            return fetch(event.request).then((res) => {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+              return res;
+            }).catch(() => cached || new Response("Offline", { status: 200 }));
+          })
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: "application/javascript" });
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+  }
+})();
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+  } else {
+    alert("لتثبيت التطبيق على الشاشة الرئيسية: افتح قائمة المتصفح (⋮) واختر (الإضافة إلى الشاشة الرئيسية / تثبيت التطبيق).");
+  }
+}
+
+// الدخول والخروج
+document.getElementById("loginLogo").src = db.org.logo || DEFAULT_LOGO;
+
+function handleLogin() {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value;
+  const found = db.users.find(x => x.username === u && x.pass === p);
+  if (!found) return alert("اسم المستخدم أو كلمة المرور غير صحيحة");
+  sessionUser = found;
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  document.getElementById("currentUserBadge").textContent = `${found.username} (${found.role})`;
+  renderOrgBanner();
+  populateSelects();
+  newVoucher();
+  renderBoxes();
+  renderAccounts();
+  renderStatement();
+  renderReport();
+  renderSettings();
+}
+
+function logout() {
+  sessionUser = null;
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+// التبويبات
+function switchTab(tab) {
+  document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+  const activeBtn = document.querySelector(`#mainNav button[data-tab="${tab}"]`);
+  if (activeBtn) activeBtn.classList.add("active");
+
+  ["tab-voucher", "tab-statement", "tab-boxes", "tab-accounts", "tab-reports", "tab-settings"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  if (tab === "receipt" || tab === "payment") {
+    currentVoucherType = tab;
+    document.getElementById("tab-voucher").classList.remove("hidden");
+    const list = getVouchersByType(tab);
+    currentVoucherIndex = list.length ? list.length - 1 : 0;
+    if (list.length) loadVoucherToForm(list[currentVoucherIndex]);
+    else newVoucher();
+  } else {
+    document.getElementById("tab-" + tab).classList.remove("hidden");
+    if (tab === "statement") renderStatement();
+    if (tab === "boxes") renderBoxes();
+    if (tab === "accounts") renderAccounts();
+    if (tab === "reports") renderReport();
+    if (tab === "settings") renderSettings();
+  }
+}
+
+function renderOrgBanner() {
+  const o = db.org;
+  document.getElementById("orgBanner").innerHTML = `
+    <div class="org-ar">
+      <div>${o.nameAr}</div>
+      <div>${o.address}</div>
+    </div>
+    <img src="${o.logo || DEFAULT_LOGO}" class="org-logo" alt="شعار" />
+    <div class="org-en">
+      <div>${o.nameEn}</div>
+      <div>${o.phones}</div>
+    </div>
+  `;
+}
+
+function populateSelects() {
+  const boxOpts = db.boxes.map(b => `<option value="${b.id}">${b.name} (${b.currency})</option>`).join("");
+  document.getElementById("vBox").innerHTML = boxOpts;
+  document.getElementById("salesBox").innerHTML = boxOpts;
+
+  const accOpts = db.accounts.map(a => `<option value="${a.id}">${a.code} - ${a.name} [${a.type}]</option>`).join("");
+  document.getElementById("vAccount").innerHTML = accOpts;
+  document.getElementById("stmtAccount").innerHTML = accOpts;
+}
+
+// التفقيط
+function tafqeet(num, currency) {
+  const val = Math.abs(Number(num) || 0);
+  const n = Math.floor(val);
+  const frac = Math.round((val - n) * 100);
+  if (n === 0 && frac === 0) return `فقط صفر ${currency} لا غير`;
+  return `فقط (${n.toLocaleString("en-US")}${frac ? "." + String(frac).padStart(2, "0") : ""}) ${currency} لا غير`;
+}
+
+// السندات
+function getVouchersByType(type) {
+  return db.vouchers.filter(v => v.type === type);
+}
+
+function nowLocalInput() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
+function newVoucher() {
+  const key = currentVoucherType === "receipt" ? "receipt" : "payment";
+  db.counters[key] = (db.counters[key] || 0) + 1;
+  const nextNo = db.counters[key];
+  const firstBox = db.boxes[0] || {};
+  document.getElementById("vAutoNo").value = nextNo;
+  document.getElementById("vRefNo").value = "";
+  document.getElementById("vDate").value = nowLocalInput();
+  document.getElementById("vCurrency").value = firstBox.currency || "ريال يمني";
+  if (firstBox.id) document.getElementById("vBox").value = firstBox.id;
+  if (db.accounts[0]) document.getElementById("vAccount").value = db.accounts[0].id;
+  document.getElementById("vAmount").value = "";
+  document.getElementById("vMethod").value = "نقدي";
+  document.getElementById("vDesc").value = "";
+  document.getElementById("vRecipient").value = "";
+  document.getElementById("vCashier").value = firstBox.cashier || (sessionUser ? sessionUser.username : "");
+  document.getElementById("vSigner").value = sessionUser ? sessionUser.username : "المدير العام";
+  document.getElementById("vStatusBadge").textContent = "جديد / مسودة";
+  document.getElementById("vStatusBadge").className = "badge badge-draft";
+  renderVoucherPreview();
+}
+
+function loadVoucherToForm(v) {
+  currentVoucherType = v.type;
+  document.getElementById("vAutoNo").value = v.autoNo;
+  document.getElementById("vRefNo").value = v.refNo || "";
+  document.getElementById("vDate").value = v.date || nowLocalInput();
+  document.getElementById("vCurrency").value = v.currency || "ريال يمني";
+  document.getElementById("vBox").value = v.boxId || "";
+  document.getElementById("vAccount").value = v.accountId || "";
+  document.getElementById("vAmount").value = v.amount;
+  document.getElementById("vMethod").value = v.method || "نقدي";
+  document.getElementById("vDesc").value = v.desc || "";
+  document.getElementById("vRecipient").value = v.recipient || "";
+  document.getElementById("vCashier").value = v.cashier || "";
+  document.getElementById("vSigner").value = v.signer || "";
+  const st = document.getElementById("vStatusBadge");
+  st.textContent = v.posted ? "مرحّل" : "محفوظ (غير مرحّل)";
+  st.className = "badge " + (v.posted ? "badge-posted" : "badge-draft");
+  renderVoucherPreview();
+}
+
+function saveVoucher(postNow) {
+  const autoNo = Number(document.getElementById("vAutoNo").value);
+  const amount = parseFloat(document.getElementById("vAmount").value);
+  if (!amount || amount <= 0) return alert("يرجى إدخال مبلغ صحيح أكبر من الصفر");
+
+  const idx = db.vouchers.findIndex(v => v.type === currentVoucherType && Number(v.autoNo) === autoNo);
+  const existing = idx >= 0 ? db.vouchers[idx] : null;
+  if (existing && existing.posted && !postNow) {
+    return alert("السند مرحّل؛ قم بإلغاء الترحيل أولاً لتعديله أو احفظه كمرحّل.");
+  }
+
+  const voucherObj = {
+    type: currentVoucherType,
+    autoNo,
+    refNo: document.getElementById("vRefNo").value.trim(),
+    date: document.getElementById("vDate").value || nowLocalInput(),
+    currency: document.getElementById("vCurrency").value,
+    boxId: document.getElementById("vBox").value,
+    accountId: document.getElementById("vAccount").value,
+    amount,
+    method: document.getElementById("vMethod").value,
+    desc: document.getElementById("vDesc").value.trim(),
+    recipient: document.getElementById("vRecipient").value.trim(),
+    cashier: document.getElementById("vCashier").value.trim(),
+    signer: document.getElementById("vSigner").value.trim(),
+    user: sessionUser ? sessionUser.username : "admin",
+    posted: postNow ? true : (existing ? existing.posted : false)
+  };
+
+  if (idx >= 0) db.vouchers[idx] = voucherObj;
+  else db.vouchers.push(voucherObj);
+
+  saveDB();
+  loadVoucherToForm(voucherObj);
+  alert(postNow ? "تم حفظ وترحيل السند بنجاح" : "تم حفظ السند بنجاح");
+}
+
+function unpostVoucher() {
+  const autoNo = Number(document.getElementById("vAutoNo").value);
+  const v = db.vouchers.find(x => x.type === currentVoucherType && Number(x.autoNo) === autoNo);
+  if (!v) return alert("السند غير محفوظ بعد");
+  v.posted = false;
+  saveDB();
+  loadVoucherToForm(v);
+  alert("تم إلغاء ترحيل السند");
+}
+
+function deleteVoucher() {
+  const autoNo = Number(document.getElementById("vAutoNo").value);
+  const idx = db.vouchers.findIndex(x => x.type === currentVoucherType && Number(x.autoNo) === autoNo);
+  if (idx < 0) return newVoucher();
+  if (!confirm("هل أنت متأكد من حذف هذا السند؟")) return;
+  db.vouchers.splice(idx, 1);
+  saveDB();
+  newVoucher();
+}
+
+function navVoucher(step) {
+  const list = getVouchersByType(currentVoucherType);
+  if (!list.length) return;
+  currentVoucherIndex = Math.max(0, Math.min(list.length - 1, currentVoucherIndex + step));
+  loadVoucherToForm(list[currentVoucherIndex]);
+}
+
+function printVoucher(mode) {
+  currentCopyMode = mode;
+  document.getElementById("vCopyLabel").textContent = mode;
+  renderVoucherPreview();
+  window.print();
+}
+
+function renderVoucherPreview() {
+  const isReceipt = currentVoucherType === "receipt";
+  const title = isReceipt ? "سند قبض" : "سند صرف";
+  const acc = db.accounts.find(a => a.id === document.getElementById("vAccount").value) || { code: "", name: "" };
+  const box = db.boxes.find(b => b.id === document.getElementById("vBox").value) || { name: "" };
+  const amount = parseFloat(document.getElementById("vAmount").value) || 0;
+  const curr = document.getElementById("vCurrency").value;
+  const method = document.getElementById("vMethod").value;
+  const dateStr = (document.getElementById("vDate").value || "").replace("T", " ");
+  const refNo = document.getElementById("vRefNo").value;
+  const autoNo = document.getElementById("vAutoNo").value;
+  const desc = document.getElementById("vDesc").value;
+  const userName = sessionUser ? sessionUser.username : "admin";
+  const recipient = document.getElementById("vRecipient").value || "—";
+  const cashier = document.getElementById("vCashier").value || "—";
+  const signer = document.getElementById("vSigner").value || "المدير العام";
+
+  const sigsHtml = isReceipt
+    ? (method === "حوالة"
+      ? `<div class="sig-cell"><strong>شعار حوالة / توقيع المدير العام</strong><br/><br/>${signer}</div>
+         <div class="sig-cell"><strong>توقيع المستلم (أمين الصندوق)</strong><br/><br/>${cashier}</div>`
+      : `<div class="sig-cell"><strong>توقيع المستلم (ماسك الصندوق)</strong><br/><br/>${cashier}</div>
+         <div class="sig-cell"><strong>المستخدم</strong><br/><br/>${userName}</div>`)
+    : `<div class="sig-cell"><strong>اسم المستلم وتوقيعه</strong><br/><br/>${recipient}</div>
+       <div class="sig-cell"><strong>أمين الصندوق وتوقيعه</strong><br/><br/>${cashier}</div>
+       <div class="sig-cell"><strong>المحاسب وتوقيعه</strong><br/><br/>${signer}</div>`;
+
+  document.getElementById("voucherPreview").innerHTML = `
+    <div style="text-align:center;">
+      <div class="voucher-title-box">${title} (${currentCopyMode})</div>
+    </div>
+    <div class="voucher-meta">
+      <div><strong>رقم السند الآلي:</strong> ${autoNo}</div>
+      <div><strong>رقم المرجع:</strong> ${refNo || "—"}</div>
+      <div><strong>الصندوق:</strong> ${box.name}</div>
+      <div><strong>التاريخ:</strong> ${dateStr}</div>
+    </div>
+    <div class="table-responsive">
+      <table class="acc-table">
+        <thead>
+          <tr>
+            <th colspan="5">${isReceipt ? "يقيّد إلى حساب:" : "يقيّد على حساب:"}</th>
+          </tr>
+          <tr>
+            <th>رقم الحساب</th>
+            <th>اسم الحساب</th>
+            <th>المبلغ</th>
+            <th>العملة</th>
+            <th>البيان</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>${acc.code}</td>
+            <td>${acc.name}</td>
+            <td><strong>${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></td>
+            <td>${curr}</td>
+            <td style="text-align:right;">${desc} (${method})</td>
+          </tr>
+          <tr>
+            <td colspan="2"><strong>الإجمالي</strong></td>
+            <td><strong>${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></td>
+            <td colspan="2"><strong>اسم المستخدم:</strong> ${userName}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tafeet-box">${tafqeet(amount, curr)}</div>
+    <div class="sig-grid">
+      <div class="qr-box">QR<br/>${title}#${autoNo}<br/>${amount}</div>
+      ${sigsHtml}
+    </div>
+  `;
+}
+
+// مولد ملف PDF حقيقي بدون إنترنت وبحجم صغير
+function generateSimplePDFBlob(linesArabicOrText) {
+  const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  let y = 760;
+  const contentOps = ["BT", "/F1 12 Tf"];
+  linesArabicOrText.forEach((line) => {
+    if (y < 60) return;
+    contentOps.push(`1 0 0 1 40 ${y} Tm (${esc(line)}) Tj`);
+    y -= 20;
+  });
+  contentOps.push("ET");
+  const streamData = contentOps.join("\n");
+
+  const objects = [];
+  objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  objects.push("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  objects.push("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  objects.push("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
+  objects.push(`5 0 obj\n<< /Length ${streamData.length} >>\nstream\n${streamData}\nendstream\nendobj\n`);
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  objects.forEach((obj) => {
+    offsets.push(pdf.length);
+    pdf += obj;
+  });
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += "0000000000 65535 f \n";
+  for (let i = 1; i < offsets.length; i++) {
+    pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function buildVoucherMessage() {
+  const isReceipt = currentVoucherType === "receipt";
+  const title = isReceipt ? "سند قبض" : "سند صرف";
+  const acc = db.accounts.find(a => a.id === document.getElementById("vAccount").value) || { code: "", name: "" };
+  const box = db.boxes.find(b => b.id === document.getElementById("vBox").value) || { name: "" };
+  const amount = parseFloat(document.getElementById("vAmount").value) || 0;
+  const curr = document.getElementById("vCurrency").value;
+  const autoNo = document.getElementById("vAutoNo").value;
+  const refNo = document.getElementById("vRefNo").value || "—";
+  const dateStr = (document.getElementById("vDate").value || "").replace("T", " ");
+  const desc = document.getElementById("vDesc").value || "—";
+
+  return [
+    db.org.nameAr,
+    `${title} رقم: ${autoNo} | مرجع: ${refNo}`,
+    `التاريخ: ${dateStr}`,
+    `الصندوق: ${box.name}`,
+    `الحساب: ${acc.code} - ${acc.name}`,
+    `المبلغ: ${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${curr}`,
+    tafqeet(amount, curr),
+    `البيان: ${desc}`
+  ].join("\n");
+}
+
+function sendVoucherWhatsAppWithPDF() {
+  const isReceipt = currentVoucherType === "receipt";
+  const title = isReceipt ? "سند-قبض" : "سند-صرف";
+  const autoNo = document.getElementById("vAutoNo").value || "1";
+  const msg = buildVoucherMessage();
+  const pdfBlob = generateSimplePDFBlob([
+    "SAMAA AL-GHAITH WATER STATION",
+    `Voucher: ${title} #${autoNo}`,
+    `Date: ${(document.getElementById("vDate").value || "").replace("T", " ")}`,
+    `Amount: ${document.getElementById("vAmount").value || 0} ${document.getElementById("vCurrency").value}`,
+    `Note: ${document.getElementById("vDesc").value || "-"}`
+  ]);
+  downloadBlob(pdfBlob, `${title}-${autoNo}.pdf`);
+  setTimeout(() => {
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  }, 400);
+}
+
+function shareVoucherSMS() {
+  window.location.href = "sms:?body=" + encodeURIComponent(buildVoucherMessage());
+}
+
+// كشف الحساب المطابق للصورة
+function renderStatement() {
+  const accId = document.getElementById("stmtAccount").value;
+  const acc = db.accounts.find(a => a.id === accId);
+  if (!acc) return;
+  const curr = document.getElementById("stmtCurrency").value;
+  const from = document.getElementById("stmtFrom").value;
+  const to = document.getElementById("stmtTo").value;
+
+  let bal = acc.openingSide === "مدين" ? Number(acc.opening || 0) : -Number(acc.opening || 0);
+  const postedVouchers = db.vouchers
+    .filter(v => v.posted && v.accountId === acc.id && v.currency === curr)
+    .filter(v => {
+      const d = (v.date || "").slice(0, 10);
+      if (from && d < from) return false;
+      if (to && d > to) return false;
+      return true;
+    })
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+  let totalDebit = acc.openingSide === "مدين" ? Number(acc.opening || 0) : 0;
+  let totalCredit = acc.openingSide === "دائن" ? Number(acc.opening || 0) : 0;
+
+  let rowsHtml = `
+    <tr>
+      <td>—</td><td>الرصيد الافتتاحي</td><td>—</td><td>—</td>
+      <td style="text-align:right;">الرصيد الافتتاحي</td>
+      <td>${acc.openingSide === "مدين" ? Number(acc.opening || 0).toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+      <td>${acc.openingSide === "دائن" ? Number(acc.opening || 0).toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+      <td>${bal >= 0 ? bal.toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+      <td>${bal < 0 ? Math.abs(bal).toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+    </tr>
+  `;
+
+  postedVouchers.forEach(v => {
+    const isRec = v.type === "receipt";
+    const debit = isRec ? 0 : Number(v.amount);
+    const credit = isRec ? Number(v.amount) : 0;
+    totalDebit += debit;
+    totalCredit += credit;
+    bal = bal + debit - credit;
+
+    rowsHtml += `
+      <tr>
+        <td>${(v.date || "").slice(0, 10)}</td>
+        <td>${isRec ? "سند قبض" : "سند صرف"}</td>
+        <td>${v.autoNo}</td>
+        <td>${v.refNo || 0}</td>
+        <td style="text-align:right;">${v.desc || ""}</td>
+        <td>${debit ? debit.toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+        <td>${credit ? credit.toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+        <td>${bal >= 0 ? bal.toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+        <td>${bal < 0 ? Math.abs(bal).toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("statementOutput").innerHTML = `
+    <div style="text-align:center; font-weight:bold; margin-bottom:8px;">
+      كشف حساب (${acc.type}) : بين الفترة ${from || "البداية"} - ${to || "النهاية"} - ${curr} - ${acc.code} - ${acc.name}
+    </div>
+    <table class="acc-table">
+      <thead>
+        <tr>
+          <th rowspan="2">التاريخ</th>
+          <th colspan="3">بيانات المستند</th>
+          <th rowspan="2">البيان</th>
+          <th colspan="2">الحركة</th>
+          <th colspan="2">الرصيد</th>
+        </tr>
+        <tr>
+          <th>نوعه</th><th>رقمه</th><th>المرجع</th>
+          <th>مدين</th><th>دائن</th>
+          <th>مدين</th><th>دائن</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5"><strong>إجمالي الحركة / الرصيد النهائي</strong></td>
+          <td><strong>${totalDebit.toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></td>
+          <td><strong>${totalCredit.toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></td>
+          <td><strong>${bal >= 0 ? bal.toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</strong></td>
+          <td><strong>${bal < 0 ? Math.abs(bal).toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="tafeet-box">${tafqeet(Math.abs(bal), curr)}</div>
+  `;
+}
+
+function sendStatementWhatsAppWithPDF() {
+  const acc = db.accounts.find(a => a.id === document.getElementById("stmtAccount").value);
+  const curr = document.getElementById("stmtCurrency").value;
+  const txt = document.getElementById("statementOutput").innerText;
+  const pdfBlob = generateSimplePDFBlob([
+    "SAMAA AL-GHAITH WATER STATION",
+    `Account Statement: ${acc ? acc.name : ""}`,
+    `Currency: ${curr}`
+  ]);
+  downloadBlob(pdfBlob, `كشف-حساب-${acc ? acc.code : "account"}.pdf`);
+  setTimeout(() => {
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt.slice(0, 1200)), "_blank");
+  }, 400);
+}
+
+function shareStatementSMS() {
+  const txt = document.getElementById("statementOutput").innerText.slice(0, 900);
+  window.location.href = "sms:?body=" + encodeURIComponent(txt);
+}
+
+// الصناديق والمبيعات
+function getBoxBalance(box) {
+  let bal = Number(box.opening || 0);
+  db.vouchers.filter(v => v.posted && v.boxId === box.id).forEach(v => {
+    bal += (v.type === "receipt" ? Number(v.amount) : -Number(v.amount));
+  });
+  return bal;
+}
+
+function addBox() {
+  const name = document.getElementById("boxName").value.trim();
+  if (!name) return alert("أدخل اسم الصندوق");
+  db.boxes.push({
+    id: "box_" + Date.now(),
+    name,
+    cashier: document.getElementById("boxCashier").value.trim(),
+    opening: parseFloat(document.getElementById("boxOpening").value) || 0,
+    currency: document.getElementById("boxCurrency").value
+  });
+  saveDB();
+  populateSelects();
+  renderBoxes();
+  document.getElementById("boxName").value = "";
+}
+
+function postDailySales() {
+  const boxId = document.getElementById("salesBox").value;
+  const box = db.boxes.find(b => b.id === boxId);
+  const amt = parseFloat(document.getElementById("salesAmount").value);
+  if (!box || !amt || amt <= 0) return alert("اختر صندوقاً وأدخل إجمالي دخل يومي صحيح");
+  const d = document.getElementById("salesDate").value || new Date().toISOString().slice(0, 10);
+  const note = document.getElementById("salesNote").value.trim() || "إجمالي الدخل اليومي النقدي من المبيعات";
+
+  db.counters.receipt = (db.counters.receipt || 0) + 1;
+  db.vouchers.push({
+    type: "receipt",
+    autoNo: db.counters.receipt,
+    refNo: "مبيعات-" + d,
+    date: d + "T12:00",
+    currency: box.currency,
+    boxId: box.id,
+    accountId: db.accounts[0] ? db.accounts[0].id : "",
+    amount: amt,
+    method: "نقدي",
+    desc: `${note} بتاريخ ${d}`,
+    recipient: box.cashier,
+    cashier: box.cashier,
+    signer: sessionUser ? sessionUser.username : "admin",
+    user: sessionUser ? sessionUser.username : "admin",
+    posted: true
+  });
+  saveDB();
+  renderBoxes();
+  alert("تم ترحيل الدخل اليومي النقدي إلى الصندوق بنجاح");
+}
+
+function renderBoxes() {
+  const rows = db.boxes.map(b => `
+    <tr>
+      <td>${b.name}</td>
+      <td>${b.cashier || "—"}</td>
+      <td>${b.currency}</td>
+      <td>${Number(b.opening || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+      <td><strong>${getBoxBalance(b).toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></td>
+    </tr>
+  `).join("");
+  document.getElementById("boxesTableWrap").innerHTML = `
+    <table class="acc-table">
+      <thead><tr><th>الصندوق</th><th>الصراف</th><th>العملة</th><th>الرصيد الافتتاحي</th><th>الرصيد الحالي</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+// الحسابات
+function toggleSalaryField() {
+  const t = document.getElementById("accType").value;
+  document.getElementById("salaryFieldWrap").classList.toggle("hidden", t !== "موظف");
+}
+
+function addAccount() {
+  const name = document.getElementById("accName").value.trim();
+  const code = document.getElementById("accCode").value.trim() || String(Math.floor(10000000 + Math.random() * 89999999));
+  if (!name) return alert("أدخل اسم الحساب");
+  db.accounts.push({
+    id: "acc_" + Date.now(),
+    code,
+    name,
+    type: document.getElementById("accType").value,
+    phone: document.getElementById("accPhone").value.trim(),
+    opening: parseFloat(document.getElementById("accOpening").value) || 0,
+    openingSide: document.getElementById("accOpeningSide").value,
+    salary: parseFloat(document.getElementById("accSalary").value) || 0
+  });
+  saveDB();
+  populateSelects();
+  renderAccounts();
+  document.getElementById("accName").value = "";
+  document.getElementById("accCode").value = "";
+}
+
+function renderAccounts() {
+  const rows = db.accounts.map(a => `
+    <tr>
+      <td>${a.code}</td>
+      <td>${a.name}</td>
+      <td>${a.type}</td>
+      <td>${a.phone || "—"}</td>
+      <td>${Number(a.opening || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })} (${a.openingSide})</td>
+      <td>${a.type === "موظف" ? Number(a.salary || 0).toLocaleString("en-US", { minimumFractionDigits: 2 }) : "—"}</td>
+    </tr>
+  `).join("");
+  document.getElementById("accountsTableWrap").innerHTML = `
+    <table class="acc-table">
+      <thead><tr><th>رقم الحساب</th><th>الاسم / البند</th><th>التصنيف</th><th>الهاتف</th><th>الرصيد الافتتاحي</th><th>الراتب الشهري</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+// التقارير والإقفال
+function renderReport() {
+  const type = document.getElementById("repType").value;
+  const dVal = document.getElementById("repDate").value || new Date().toISOString().slice(0, 10);
+  const curr = document.getElementById("repCurrency").value;
+
+  const list = db.vouchers.filter(v => {
+    if (!v.posted || v.currency !== curr) return false;
+    const vd = v.date || "";
+    if (type === "daily") return vd.startsWith(dVal);
+    if (type === "monthly") return vd.startsWith(dVal.slice(0, 7));
+    return vd.startsWith(dVal.slice(0, 4));
+  });
+
+  let recSum = 0, paySum = 0;
+  const rows = list.map(v => {
+    if (v.type === "receipt") recSum += Number(v.amount);
+    else paySum += Number(v.amount);
+    const acc = db.accounts.find(a => a.id === v.accountId) || { name: "" };
+    return `
+      <tr>
+        <td>${(v.date || "").replace("T", " ")}</td>
+        <td>${v.type === "receipt" ? "سند قبض" : "سند صرف"}</td>
+        <td>${v.autoNo}</td>
+        <td>${acc.name}</td>
+        <td style="text-align:right;">${v.desc || ""}</td>
+        <td>${v.type === "receipt" ? Number(v.amount).toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+        <td>${v.type === "payment" ? Number(v.amount).toLocaleString("en-US", { minimumFractionDigits: 2 }) : ""}</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("reportOutput").innerHTML = `
+    <div style="font-weight:bold; text-align:center; margin-bottom:8px;">
+      تقرير (${type === "daily" ? "يومي" : type === "monthly" ? "شهري" : "سنوي"}) - ${curr}
+    </div>
+    <table class="acc-table">
+      <thead><tr><th>التاريخ</th><th>النوع</th><th>الرقم</th><th>الحساب</th><th>البيان</th><th>مقبوضات</th><th>مصروفات</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="7">لا توجد حركات مرحلة للفترة المحددة</td></tr>'}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5"><strong>الإجمالي</strong></td>
+          <td><strong>${recSum.toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></td>
+          <td><strong>${paySum.toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+  `;
+}
+
+function runMonthlyClose() {
+  const m = document.getElementById("closeMonthInput").value || new Date().toISOString().slice(0, 7);
+  const empList = db.accounts.filter(a => a.type === "موظف" && Number(a.salary) > 0);
+  db.closures.push({ type: "monthly", period: m, date: new Date().toISOString(), employeesCount: empList.length });
+  saveDB();
+  alert(`تم تنفيذ الإقفال الشهري للشهر (${m}) وحفظ ملخص رواتب ${empList.length} موظف وحركة الصناديق.`);
+}
+
+function runYearlyClose() {
+  const yr = document.getElementById("closeYearInput").value || new Date().getFullYear();
+  if (!confirm(`سيتم ترحيل الأرصدة الختامية لسنة ${yr} كأرصدة افتتاحية للسنة التالية. هل تود المتابعة؟`)) return;
+  db.boxes.forEach(b => { b.opening = getBoxBalance(b); });
+  db.closures.push({ type: "yearly", period: yr, date: new Date().toISOString() });
+  saveDB();
+  populateSelects();
+  renderBoxes();
+  alert(`تم الإقفال السنوي لعام ${yr} وتدوير الأرصدة الافتتاحية بنجاح.`);
+}
+
+// المنشأة والمستخدمين وتغيير كلمة المرور
+function renderSettings() {
+  document.getElementById("cfgNameAr").value = db.org.nameAr;
+  document.getElementById("cfgNameEn").value = db.org.nameEn;
+  document.getElementById("cfgAddr").value = db.org.address;
+  document.getElementById("cfgPhones").value = db.org.phones;
+  if (sessionUser) {
+    document.getElementById("editCurrUser").value = sessionUser.username;
+    document.getElementById("editCurrPass").value = sessionUser.pass;
+  }
+  const rows = db.users.map(u => `<tr><td>${u.username}</td><td>${u.role}</td></tr>`).join("");
+  document.getElementById("usersTableWrap").innerHTML = `
+    <table class="acc-table"><thead><tr><th>اسم المستخدم</th><th>الصلاحية</th></tr></thead><tbody>${rows}</tbody></table>
+  `;
+}
+
+function updateCurrentUserCredentials() {
+  if (!sessionUser) return;
+  const newU = document.getElementById("editCurrUser").value.trim();
+  const newP = document.getElementById("editCurrPass").value;
+  if (!newU || !newP) return alert("يرجى إدخال اسم المستخدم وكلمة المرور");
+  const target = db.users.find(u => u.username === sessionUser.username);
+  if (target) {
+    target.username = newU;
+    target.pass = newP;
+  }
+  sessionUser.username = newU;
+  sessionUser.pass = newP;
+  saveDB();
+  document.getElementById("currentUserBadge").textContent = `${sessionUser.username} (${sessionUser.role})`;
+  renderSettings();
+  alert("تم تحديث اسم المستخدم وكلمة المرور بنجاح");
+}
+
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    db.org.logo = reader.result;
+    saveDB();
+    renderOrgBanner();
+    document.getElementById("loginLogo").src = db.org.logo;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveOrgSettings() {
+  db.org.nameAr = document.getElementById("cfgNameAr").value.trim();
+  db.org.nameEn = document.getElementById("cfgNameEn").value.trim();
+  db.org.address = document.getElementById("cfgAddr").value.trim();
+  db.org.phones = document.getElementById("cfgPhones").value.trim();
+  saveDB();
+  renderOrgBanner();
+  alert("تم حفظ بيانات المنشأة بنجاح");
+}
+
+function addUser() {
+  const u = document.getElementById("newUserName").value.trim();
+  const p = document.getElementById("newUserPass").value.trim();
+  const r = document.getElementById("newUserRole").value;
+  if (!u || !p) return alert("أدخل اسم المستخدم وكلمة المرور");
+  db.users.push({ username: u, pass: p, role: r });
+  saveDB();
+  renderSettings();
+  document.getElementById("newUserName").value = "";
+  document.getElementById("newUserPass").value = "";
+}
+
+// النسخ الاحتياطي
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  downloadBlob(blob, `نسخة-احتياطية-سماء-الغيث-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.org || !Array.isArray(parsed.vouchers)) return alert("ملف نسخة احتياطية غير صالح");
+      db = parsed;
+      saveDB();
+      renderOrgBanner();
+      populateSelects();
+      renderBoxes();
+      renderAccounts();
+      renderStatement();
+      renderReport();
+      renderSettings();
+      alert("تمت استعادة النسخة الاحتياطية بنجاح");
+    } catch {
+      alert("تعذر قراءة الملف");
+    }
+  };
+  reader.readAsText(file);
+}
+</script>
+</body>
+</html>
